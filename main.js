@@ -8,6 +8,8 @@ import Walker from './class/Walker.js';
 
 const CELL_SIZE = 20;       // in pixels
 const WALKER_SPEED = 0.2;   // in pixels per millisecond
+const INITIAL_ALIVE_PROB = 0.55; // probability that a cell starts as free ground
+const GENERATIONS = 8;           // number of generations before the terrain is fixed
 
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
@@ -29,8 +31,12 @@ const terrain = new AutomatonWithPathfinding({
   birth: new Set([6, 7, 8]),
   survival: new Set([3, 4, 5, 6, 7, 8]),
 });
-terrain.randomize(0.55);
-// Step 2: 8 × terrain.nextGeneration(), regenerate if there is no walkable cell
+// Random noise, then 8 generations turn it into caves. After that, the terrain stays fixed
+terrain.randomize(INITIAL_ALIVE_PROB);
+for (let i = 0; i < GENERATIONS; i++) {
+  terrain.nextGeneration();
+}
+// Step 4: regenerate if there is no walkable cell
 
 // Step 4: put the walker on a random walkable cell (getRandomWalkableCell + cellToCanvas)
 const walker = new Walker({

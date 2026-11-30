@@ -39,17 +39,47 @@ export default class Automaton {
     for (let row = 0; row < this.rows; row++) {
       for (let col = 0; col < this.cols; col++) {
         ctx.fillStyle = this.cells[row][col] === 1 ? this.aliveColor : this.deadColor;
-        ctx.fillRect(col * this.cellSize, row * this.cellSize, this.cellSize - 1, this.cellSize - 1);
+        ctx.fillRect(col * this.cellSize, row * this.cellSize, this.cellSize, this.cellSize);
       }
     }
   }
 
+  // Counts the alive cells among the 8 neighbors (Moore neighborhood).
+  // Outside the grid counts as a wall (dead): no torus.
   countAliveNeighbors(row, col) {
-    // Step 2: count the alive cells among the 8 neighbors (Moore neighborhood)
+    let count = 0;
+    // The 3 × 3 square around the cell: offsets -1, 0, +1 on each axis
+    for (let rowOffset = -1; rowOffset <= 1; rowOffset++) {
+      for (let colOffset = -1; colOffset <= 1; colOffset++) {
+        if (rowOffset === 0 && colOffset === 0) continue; // the cell itself is not its own neighbor
+        const neighborRow = row + rowOffset;
+        const neighborCol = col + colOffset;
+        if (!this.isInside(neighborRow, neighborCol)) continue; // outside = wall: nothing to count
+        count += this.cells[neighborRow][neighborCol]; // adds 1 if alive, 0 if dead
+      }
+    }
+    return count;
   }
 
+  // Computes one generation with the birth/survival rules.
+  // First note the cells to change, then change them: changing a cell during the loop
+  // would change the neighbor count of the cells checked after it.
   nextGeneration() {
-    // Step 2: apply the birth/survival rules to every cell, without changing the grid during the loop
+    const cellsToToggle = [];
+    for (let row = 0; row < this.rows; row++) {
+      for (let col = 0; col < this.cols; col++) {
+        const aliveNeighbors = this.countAliveNeighbors(row, col);
+        const isAlive = this.cells[row][col] === 1;
+        if (isAlive && !this.survival.has(aliveNeighbors)) {
+          cellsToToggle.push({ row, col }); // dies
+        } else if (!isAlive && this.birth.has(aliveNeighbors)) {
+          cellsToToggle.push({ row, col }); // is born
+        }
+      }
+    }
+    for (const { row, col } of cellsToToggle) {
+      this.cells[row][col] = 1 - this.cells[row][col]; // 1 becomes 0, 0 becomes 1
+    }
   }
 
   cellToCanvas({ row, col }) {
@@ -60,7 +90,8 @@ export default class Automaton {
     // Step 7: return the { row, col } of the cell under the point (x, y) in pixels
   }
 
+  // True if (row, col) is inside the grid
   isInside(row, col) {
-    // Step 7: true if (row, col) is inside the grid
+    return row >= 0 && row < this.rows && col >= 0 && col < this.cols;
   }
 }
