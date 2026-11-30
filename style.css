@@ -1,0 +1,11 @@
+body {
+  margin: 0;
+}
+
+canvas {
+  display: block;
+  width: 100dvw;
+  height: 100dvh;
+  background-color: black;
+  touch-action: none; /* pour que le nav ne fasse pas défiler la page ni zoomer quand on touche le canvas*/
+}

@@ -1,0 +1,65 @@
+// Assembly: creates the objects, listens to the pointer, runs MainLoop.
+// No grid or animation logic here: main.js only connects the objects.
+import Vector2D from './class/Vector2D.js';
+import Tweens from './class/Tweens.js';
+import AutomatonWithPathfinding from './class/AutomatonWithPathfinding.js';
+import Walker from './class/Walker.js';
+// MainLoop is not imported: it is a global variable created by lib/mainloop.min.js (see index.html)
+
+const CELL_SIZE = 20;       // in pixels
+const WALKER_SPEED = 0.2;   // in pixels per millisecond
+
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+
+// The internal drawing size must match the displayed size, otherwise the drawing is stretched
+canvas.width = canvas.clientWidth;
+canvas.height = canvas.clientHeight;
+
+// One Tweens instance for the whole project: main.js updates it, the walker creates its tweens in it
+const tweens = new Tweens();
+
+// Terrain: a grid that fits the canvas, rule B678/S345678
+const terrain = new AutomatonWithPathfinding({
+  rows: Math.floor(canvas.height / CELL_SIZE),
+  cols: Math.floor(canvas.width / CELL_SIZE),
+  cellSize: CELL_SIZE,
+  birth: new Set([6, 7, 8]),
+  survival: new Set([3, 4, 5, 6, 7, 8]),
+});
+// Step 1: terrain.randomize(0.55)
+// Step 2: 8 × terrain.nextGeneration(), regenerate if there is no walkable cell
+
+// Step 4: put the walker on a random walkable cell (getRandomWalkableCell + cellToCanvas)
+const walker = new Walker({
+  position: new Vector2D(),  // (0, 0) for now
+  radius: CELL_SIZE / 3,
+  color: 'orange',
+  cell: { row: 0, col: 0 },
+  speed: WALKER_SPEED,
+  tweens,
+});
+
+// Step 7: the destination is a simple Circle, created on click
+let destination = null;
+
+canvas.addEventListener('pointerdown', (event) => {
+  // Step 7: cell under the pointer, ignore outside / walls / walker moving,
+  // place the destination, compute the flowMap, unreachable → red
+  // Step 8: walker.followFlow(terrain.flowMap)
+});
+
+// Simulation tick: advances the tweens by dt milliseconds
+MainLoop.setUpdate((dt) => {
+  tweens.update(dt);
+});
+
+// Render tick: draws everything, from back to front
+MainLoop.setDraw(() => {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  terrain.draw(ctx);
+  destination?.draw(ctx);
+  walker.draw(ctx);
+});
+
+MainLoop.start();
