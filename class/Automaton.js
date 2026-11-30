@@ -51,7 +51,8 @@ export default class Automaton {
     // The 3 × 3 square around the cell: offsets -1, 0, +1 on each axis
     for (let rowOffset = -1; rowOffset <= 1; rowOffset++) {
       for (let colOffset = -1; colOffset <= 1; colOffset++) {
-        if (rowOffset === 0 && colOffset === 0) continue; // the cell itself is not its own neighbor
+        if (rowOffset === 0 && colOffset === 0) continue; // the cell itself is not its own neighbor 
+        //what is continue ? Never seen that syntax.
         const neighborRow = row + rowOffset;
         const neighborCol = col + colOffset;
         if (!this.isInside(neighborRow, neighborCol)) continue; // outside = wall: nothing to count
