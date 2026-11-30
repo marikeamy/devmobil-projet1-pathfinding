@@ -9,15 +9,39 @@ export default class Automaton {
     this.deadColor = deadColor;
     this.birth = birth;         // Set: numbers of alive neighbors that make a dead cell come alive
     this.survival = survival;   // Set: numbers of alive neighbors that keep an alive cell alive
-    this.cells = [];            // Step 1: 2D array (rows × cols) filled with 0
+    this.cells = this.createEmptyGrid(); // 2D array: this.cells[row][col] is 0 or 1
   }
 
+  // Returns a new grid (rows × cols) where every cell is dead (0)
+  createEmptyGrid() {
+    const grid = [];
+    for (let row = 0; row < this.rows; row++) {
+      grid[row] = [];
+      for (let col = 0; col < this.cols; col++) {
+        grid[row][col] = 0;
+      }
+    }
+    return grid;
+  }
+
+  // Each cell becomes alive (1) with probability prob (between 0 and 1), else dead (0)
   randomize(prob) {
-    // Step 1: each cell becomes alive (1) with probability prob
+    for (let row = 0; row < this.rows; row++) {
+      for (let col = 0; col < this.cols; col++) {
+        // Math.random() is between 0 and 1: it is below prob in prob × 100 % of the cases
+        this.cells[row][col] = Math.random() < prob ? 1 : 0;
+      }
+    }
   }
 
+  // One square per cell. The square is 1 px smaller than the cell: the gap draws the grid
   draw(ctx) {
-    // Step 1: one square per cell, with a 1 px gap for the grid effect
+    for (let row = 0; row < this.rows; row++) {
+      for (let col = 0; col < this.cols; col++) {
+        ctx.fillStyle = this.cells[row][col] === 1 ? this.aliveColor : this.deadColor;
+        ctx.fillRect(col * this.cellSize, row * this.cellSize, this.cellSize - 1, this.cellSize - 1);
+      }
+    }
   }
 
   countAliveNeighbors(row, col) {
