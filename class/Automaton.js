@@ -1,3 +1,5 @@
+import Vector2D from './Vector2D.js';
+
 // The terrain: a grid of cells, 1 = alive (free ground), 0 = dead (wall).
 // It evolves with birth/survival rules (cellular automaton), then stays fixed.
 export default class Automaton {
@@ -34,11 +36,12 @@ export default class Automaton {
     }
   }
 
-  // One square per cell. The square is 1 px smaller than the cell: the gap draws the grid
+  // One square per cell.
   draw(ctx) {
     for (let row = 0; row < this.rows; row++) {
       for (let col = 0; col < this.cols; col++) {
         ctx.fillStyle = this.cells[row][col] === 1 ? this.aliveColor : this.deadColor;
+        //first argument of fillRect is the left edge of a cell. Second is the top edge of a cell.
         ctx.fillRect(col * this.cellSize, row * this.cellSize, this.cellSize, this.cellSize);
       }
     }
@@ -52,7 +55,7 @@ export default class Automaton {
     for (let rowOffset = -1; rowOffset <= 1; rowOffset++) {
       for (let colOffset = -1; colOffset <= 1; colOffset++) {
         if (rowOffset === 0 && colOffset === 0) continue; // the cell itself is not its own neighbor 
-        //what is continue ? Never seen that syntax.
+        //continue jumps to the next iteration of the loop.
         const neighborRow = row + rowOffset;
         const neighborCol = col + colOffset;
         if (!this.isInside(neighborRow, neighborCol)) continue; // outside = wall: nothing to count
@@ -83,8 +86,12 @@ export default class Automaton {
     }
   }
 
+  //Return the Vector2D at the center of the cell, in pixels
   cellToCanvas({ row, col }) {
-    // Step 4: return the Vector2D at the center of the cell, in pixels
+    //To point to the middle of the cell, we use the size and divide it by 2.
+    const x = col * this.cellSize + this.cellSize / 2;
+    const y = row * this.cellSize + this.cellSize / 2;
+    return new Vector2D({ x, y });
   }
 
   canvasToCell(x, y) {

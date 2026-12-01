@@ -17,8 +17,23 @@ export default class AutomatonWithPathfinding extends Automaton {
     // A diagonal is allowed only if the two cells that border it are walkable.
   }
 
+  // Returns the { row, col } of a random walkable cell, or false if there is none
   getRandomWalkableCell() {
-    // Step 4: return the { row, col } of a random walkable cell (or false if there is none)
+    // First list every free cell: picking random cells until one is free
+    // would loop forever on a grid without any free cell
+    const walkableCells = [];
+    //visiting every cell of the grid row by row and line by line
+    for (let row = 0; row < this.rows; row++) {
+      for (let col = 0; col < this.cols; col++) {
+        if (this.cells[row][col] === 1) {
+          walkableCells.push({ row, col });
+        }
+      }
+    }
+    if (walkableCells.length === 0) return false;
+    // Random index between 0 and length - 1
+    const randomIndex = Math.floor(Math.random() * walkableCells.length);
+    return walkableCells[randomIndex];
   }
 
   initFlowMap() {

@@ -31,19 +31,23 @@ const terrain = new AutomatonWithPathfinding({
   birth: new Set([6, 7, 8]),
   survival: new Set([3, 4, 5, 6, 7, 8]),
 });
-// Random noise, then 8 generations turn it into caves. After that, the terrain stays fixed
-terrain.randomize(INITIAL_ALIVE_PROB);
-for (let i = 0; i < GENERATIONS; i++) {
-  terrain.nextGeneration();
-}
-// Step 4: regenerate if there is no walkable cell
+// Random noise, then 8 generations turn it into caves. After that, the terrain stays fixed.
+// do...while runs the body at least once, then again as long as there is no walkable cell
+let startCell;
+do {
+  terrain.randomize(INITIAL_ALIVE_PROB);
+  for (let i = 0; i < GENERATIONS; i++) {
+    terrain.nextGeneration();
+  }
+  startCell = terrain.getRandomWalkableCell(); // false if the terrain is only walls
+} while (startCell === false);
 
-// Step 4: put the walker on a random walkable cell (getRandomWalkableCell + cellToCanvas)
+// The walker starts at the center of the start cell
 const walker = new Walker({
-  position: new Vector2D(),  // (0, 0) for now
+  position: terrain.cellToCanvas(startCell),
   radius: CELL_SIZE / 3,
   color: 'orange',
-  cell: { row: 0, col: 0 },
+  cell: startCell,
   speed: WALKER_SPEED,
   tweens,
 });
