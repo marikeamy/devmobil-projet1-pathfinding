@@ -8,13 +8,36 @@ export default class AutomatonWithPathfinding extends Automaton {
     this.flowMap = [];  // Step 6: for each cell, the next cell towards the destination (or false)
   }
 
+  // True if the cell is inside the grid and is free ground (1)
   isWalkable(row, col) {
-    // Step 5: true if the cell is inside the grid and is free ground (1)
+    // isInside is checked first: outside the grid, this.cells[row] does not exist
+    return this.isInside(row, col) && this.cells[row][col] === 1;
   }
 
+  // Returns an array of { row, col }: the walkable cells among the 8 neighbors (Moore).
+  // No torus: a cell outside the grid is simply not walkable.
   getWalkableNeighbors({ row, col }) {
-    // Step 5: the walkable cells among the 8 neighbors, no torus.
-    // A diagonal is allowed only if the two cells that border it are walkable.
+    const neighbors = [];
+    // The 3 × 3 square around the cell, like countAliveNeighbors in Automaton
+    for (let rowOffset = -1; rowOffset <= 1; rowOffset++) {
+      for (let colOffset = -1; colOffset <= 1; colOffset++) {
+        if (rowOffset === 0 && colOffset === 0) continue; // the cell itself is not its own neighbor
+        const neighborRow = row + rowOffset;
+        const neighborCol = col + colOffset;
+        if (!this.isWalkable(neighborRow, neighborCol)) continue;
+
+        // Diagonal = both offsets are non-zero. It is allowed only if the two cells
+        // that border it are walkable, so the circle never cuts the corner of a wall.
+        // Example, up-right: the cell above (neighborRow, col) and the cell on the right (row, neighborCol).
+        const isDiagonal = rowOffset !== 0 && colOffset !== 0;
+        if (isDiagonal && (!this.isWalkable(neighborRow, col) || !this.isWalkable(row, neighborCol))) {
+          continue;
+        }
+
+        neighbors.push({ row: neighborRow, col: neighborCol });
+      }
+    }
+    return neighbors;
   }
 
   // Returns the { row, col } of a random walkable cell, or false if there is none
