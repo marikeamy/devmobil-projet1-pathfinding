@@ -29,8 +29,8 @@ const terrain = new AutomatonWithPathfinding({
   rows: Math.floor(canvas.height / CELL_SIZE),
   cols: Math.floor(canvas.width / CELL_SIZE),
   cellSize: CELL_SIZE,
-  aliveColor: 'hsl(40, 40%, 80%)',  // free ground: light sand
-  deadColor: 'hsl(230, 20%, 25%)',  // walls: dark blue-grey
+  aliveColor: '#815854',  // free ground
+  deadColor: '#F9EBDE',  // walls
   birth: new Set([6, 7, 8]),
   survival: new Set([3, 4, 5, 6, 7, 8]),
 });
@@ -50,7 +50,7 @@ do {
 const walker = new Walker({
   position: terrain.cellToCanvas(startCell),
   radius: CELL_SIZE / 3,
-  color: 'orange',
+  color: 'yellow',
   cell: startCell,
   speed: WALKER_SPEED,
   tweens,
