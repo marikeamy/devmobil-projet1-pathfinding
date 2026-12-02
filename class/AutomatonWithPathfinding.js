@@ -60,11 +60,44 @@ export default class AutomatonWithPathfinding extends Automaton {
     return walkableCells[randomIndex];
   }
 
+  // (Code given on the project page.)
+  // Resets the flowMap: a 2D array the size of the grid, every cell set to false (= no next cell yet)
   initFlowMap() {
-    // Step 6: code given on the project page
+    this.flowMap = [];
+    for (let row = 0; row < this.rows; row++) {
+      this.flowMap[row] = [];
+      for (let col = 0; col < this.cols; col++) {
+        this.flowMap[row][col] = false;
+      }
+    }
   }
 
+  // (Code given on the project page.)
+  // BFS starting FROM the destination (row, col).
+  // Afterwards, this.flowMap[r][c] is the { row, col } of the next cell to go to from (r, c)
+  // to get one step closer to the destination, or false (wall, destination, or unreachable cell).
   flowFieldTo(row, col) {
-    // Step 6: code given on the project page (BFS from the destination)
+    this.initFlowMap();
+    // frontier = the cells reached but whose neighbors are not visited yet.
+    // push adds at the end, shift takes from the start: first in, first out (a queue).
+    // That order is what makes it a BFS: all cells at 1 step, then all at 2 steps, etc.
+    const frontier = [];
+    frontier.push({ row, col });
+    // Mark the destination as visited (any non-false value), so no neighbor writes over it
+    this.flowMap[row][col] = { row, col };
+
+    while (frontier.length > 0) {
+      const cell = frontier.shift();
+      this.getWalkableNeighbors(cell).forEach(next => {
+        // false = not visited yet: the first visit comes from the shortest path (fewest steps)
+        if (this.flowMap[next.row][next.col] === false) {
+          frontier.push(next);
+          // We reached "next" from "cell", and "cell" is one step closer to the destination
+          this.flowMap[next.row][next.col] = cell;
+        }
+      });
+    }
+    // At the destination there is no next cell
+    this.flowMap[row][col] = false;
   }
 }
