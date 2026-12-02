@@ -31,6 +31,7 @@ const terrain = new AutomatonWithPathfinding({
   birth: new Set([6, 7, 8]),
   survival: new Set([3, 4, 5, 6, 7, 8]),
 });
+
 // Random noise, then 8 generations turn it into caves. After that, the terrain stays fixed.
 // do...while runs the body at least once, then again as long as there is no walkable cell
 let startCell;

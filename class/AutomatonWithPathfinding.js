@@ -25,6 +25,7 @@ export default class AutomatonWithPathfinding extends Automaton {
     //visiting every cell of the grid row by row and line by line
     for (let row = 0; row < this.rows; row++) {
       for (let col = 0; col < this.cols; col++) {
+        //1 = free cell.
         if (this.cells[row][col] === 1) {
           walkableCells.push({ row, col });
         }
