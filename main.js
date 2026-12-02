@@ -4,12 +4,15 @@ import Vector2D from './class/Vector2D.js';
 import Tweens from './class/Tweens.js';
 import AutomatonWithPathfinding from './class/AutomatonWithPathfinding.js';
 import Walker from './class/Walker.js';
+import Circle from './class/Circle.js';
 // MainLoop is not imported: it is a global variable created by lib/mainloop.min.js (see index.html)
 
 const CELL_SIZE = 20;       // in pixels
 const WALKER_SPEED = 0.2;   // in pixels per millisecond
 const INITIAL_ALIVE_PROB = 0.55; // probability that a cell starts as free ground
 const GENERATIONS = 8;           // number of generations before the terrain is fixed
+const DESTINATION_COLOR = 'hsl(140, 70%, 40%)'; // green
+const UNREACHABLE_COLOR = 'red';                // destination that no path can reach
 
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
@@ -53,13 +56,38 @@ const walker = new Walker({
   tweens,
 });
 
-// Step 7: the destination is a simple Circle, created on click
+// The destination is a simple Circle, created on click (null = no destination yet)
 let destination = null;
 
 canvas.addEventListener('pointerdown', (event) => {
-  // Step 7: cell under the pointer, ignore outside / walls / walker moving,
-  // place the destination, compute the flowMap, unreachable → red
-  // Step 8: walker.followFlow(terrain.flowMap)
+  // Step 8: if (walker.isMoving()) return; → ignore new destinations during the trip
+
+  // The canvas fills the whole window from (0, 0), so clientX / clientY are canvas pixels
+  const cell = terrain.canvasToCell(event.clientX, event.clientY);
+
+  // Outside the grid or on a wall: ignore the click (isWalkable checks both)
+  if (!terrain.isWalkable(cell.row, cell.col)) return;
+
+  // Already at this destination: nothing to do
+  if (walker.isOn(cell)) return;
+
+  destination = new Circle({
+    position: terrain.cellToCanvas(cell),
+    radius: CELL_SIZE / 4,
+    color: DESTINATION_COLOR,
+  });
+
+  // BFS from the destination: fills terrain.flowMap
+  terrain.flowFieldTo(cell.row, cell.col);
+
+  // The walker is not on a wall, and not on the destination (checked above),
+  // so false on its cell means: no path from the walker to the destination
+  if (terrain.flowMap[walker.cell.row][walker.cell.col] === false) {
+    destination.color = UNREACHABLE_COLOR;
+    return;
+  }
+
+  // Step 8: walker.followFlow(terrain.flowMap);
 });
 
 // Simulation tick: advances the tweens by dt milliseconds

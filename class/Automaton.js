@@ -94,8 +94,13 @@ export default class Automaton {
     return new Vector2D({ x, y });
   }
 
+  // Returns the { row, col } of the cell under the point (x, y) in pixels.
+  // The result can be outside the grid: the caller checks it (isInside / isWalkable).
   canvasToCell(x, y) {
-    // Step 7: return the { row, col } of the cell under the point (x, y) in pixels
+    // Math.floor rounds down: with cellSize 20, every pixel from 40 to 59 gives column 2
+    const col = Math.floor(x / this.cellSize);
+    const row = Math.floor(y / this.cellSize);
+    return { row, col };
   }
 
   // True if (row, col) is inside the grid

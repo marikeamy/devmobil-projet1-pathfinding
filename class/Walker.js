@@ -23,7 +23,9 @@ export default class Walker extends Circle {
     // Step 8: true while a movement tween is running
   }
 
+  // True if the walker is on this cell.
+  // Two different objects are never === even with the same values, so we compare row and col.
   isOn({ row, col }) {
-    // Step 7: true if the walker is on this cell
+    return this.cell.row === row && this.cell.col === col;
   }
 }
