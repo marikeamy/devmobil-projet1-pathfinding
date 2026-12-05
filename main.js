@@ -11,6 +11,7 @@ const CELL_SIZE = 20;       // in pixels
 const WALKER_SPEED = 0.2;   // in pixels per millisecond
 const INITIAL_ALIVE_PROB = 0.55; // probability that a cell starts as free ground
 const GENERATIONS = 8;           // number of generations before the terrain is fixed
+const WALKER_COLOR = 'yellow';
 const DESTINATION_COLOR = 'hsl(140, 70%, 40%)'; // green
 const UNREACHABLE_COLOR = 'red';                // destination that no path can reach
 
@@ -52,11 +53,16 @@ function generateTerrain() {
 
 const startCell = generateTerrain();
 
+// Legend: the dots take the same constants as the drawing, so the colors are defined only once
+document.querySelector('#legend-walker').style.backgroundColor = WALKER_COLOR;
+document.querySelector('#legend-destination').style.backgroundColor = DESTINATION_COLOR;
+document.querySelector('#legend-unreachable').style.backgroundColor = UNREACHABLE_COLOR;
+
 // The walker starts at the center of the start cell
 const walker = new Walker({
   position: terrain.cellToCanvas(startCell),
   radius: CELL_SIZE / 3,
-  color: 'yellow',
+  color: WALKER_COLOR,
   cell: startCell,
   speed: WALKER_SPEED,
   tweens,
