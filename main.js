@@ -60,7 +60,8 @@ const walker = new Walker({
 let destination = null;
 
 canvas.addEventListener('pointerdown', (event) => {
-  // Step 8: if (walker.isMoving()) return; → ignore new destinations during the trip
+  // Only one trip at a time: ignore new destinations while the walker is moving
+  if (walker.isMoving()) return;
 
   // The canvas fills the whole window from (0, 0), so clientX / clientY are canvas pixels
   const cell = terrain.canvasToCell(event.clientX, event.clientY);
@@ -87,7 +88,8 @@ canvas.addEventListener('pointerdown', (event) => {
     return;
   }
 
-  // Step 8: walker.followFlow(terrain.flowMap);
+  // Reachable: the walker follows the flowMap, segment by segment
+  walker.followFlow(terrain);
 });
 
 // Simulation tick: advances the tweens by dt milliseconds
