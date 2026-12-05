@@ -36,15 +36,21 @@ const terrain = new AutomatonWithPathfinding({
 });
 
 // Random noise, then 8 generations turn it into caves. After that, the terrain stays fixed.
-// do...while runs the body at least once, then again as long as there is no walkable cell
-let startCell;
-do {
-  terrain.randomize(INITIAL_ALIVE_PROB);
-  for (let i = 0; i < GENERATIONS; i++) {
-    terrain.nextGeneration();
-  }
-  startCell = terrain.getRandomWalkableCell(); // false if the terrain is only walls
-} while (startCell === false);
+// Called at startup and by the "Nouveau terrain" button. Returns a random walkable cell.
+function generateTerrain() {
+  // do...while runs the body at least once, then again as long as there is no walkable cell
+  let startCell;
+  do {
+    terrain.randomize(INITIAL_ALIVE_PROB);
+    for (let i = 0; i < GENERATIONS; i++) {
+      terrain.nextGeneration();
+    }
+    startCell = terrain.getRandomWalkableCell(); // false if the terrain is only walls
+  } while (startCell === false);
+  return startCell;
+}
+
+const startCell = generateTerrain();
 
 // The walker starts at the center of the start cell
 const walker = new Walker({
@@ -90,6 +96,17 @@ canvas.addEventListener('pointerdown', (event) => {
 
   // Reachable: the walker follows the flowMap, segment by segment
   walker.followFlow(terrain);
+});
+
+// Personalization: the button creates a new terrain and puts the walker on a new free cell
+document.querySelector('#regenerate').addEventListener('click', () => {
+  // The old walker cell may become a wall: never regenerate in the middle of a trip
+  if (walker.isMoving()) return;
+
+  const newCell = generateTerrain();
+  walker.cell = newCell;
+  walker.position = terrain.cellToCanvas(newCell);
+  destination = null; // the old destination may be a wall in the new terrain
 });
 
 // Simulation tick: advances the tweens by dt milliseconds

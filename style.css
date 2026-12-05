@@ -9,3 +9,12 @@ canvas {
   background-color: black;
   touch-action: none; /* pour que le nav ne fasse pas défiler la page ni zoomer quand on touche le canvas*/
 }
+
+/* The button floats above the canvas, in the top-right corner */
+#regenerate {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 8px 14px;
+  font-size: 16px;
+}
