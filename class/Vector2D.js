@@ -1,3 +1,7 @@
+// Provided by the teacher (https://chabloz.eu/devmobil/Vector2D.js).
+// Vector2D: a 2D vector { x, y }, used for positions in pixels (circle, cell centers).
+// Like Vector2 from TP 1, plus lerp(). Careful: add, multiply, lerp, normalize and
+// setAngle modify the vector itself (and return it); use clone() to keep a copy intact.
 export default class Vector2D {
   constructor({ x = 0, y = 0 } = {}) {
     this.x = x;

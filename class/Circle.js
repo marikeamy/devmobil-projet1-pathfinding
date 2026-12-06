@@ -15,10 +15,4 @@ export default class Circle {
     ctx.fill();
   }
 
-  // update(dt) {
-  //   // le déplacement vaut vélocité x temps. On utilise clone() ici (et pas multiply()) pour ne pas
-  //   // modifier le vecteur sur lequel on appelle le déplacement. On évite ainsi que le cercle accélère à l'infini.
-  //   const displacement = this.velocity.clone().multiply(dt);
-  //   this.position.add(displacement);
-  // }
 }
